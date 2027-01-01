@@ -8,14 +8,22 @@ sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
 image="system-images;android-${api};${image_type};x86_64"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 export MAESTRO_CLI_NO_ANALYTICS=1
+# avdmanager and the emulator look in different default folders, so name one.
+export ANDROID_AVD_HOME="$PWD/.avd"
+mkdir -p "$ANDROID_AVD_HOME"
 
-(yes || true) | "$sdk/sdkmanager" --install emulator "$image" > /dev/null
+(yes 2> /dev/null || true) | "$sdk/sdkmanager" --install emulator "$image" > /dev/null
 echo no | "$sdk/avdmanager" create avd --force --name e2e --package "$image"
 emulator -avd e2e -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > emulator.log 2>&1 &
+emulator_pid=$!
 
 wait_for_boot() {
-  timeout 300 adb wait-for-device
-  timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 2; done'
+  local deadline=$((SECONDS + 300))
+  until [ "$(timeout 10 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
+    kill -0 "$emulator_pid" 2> /dev/null || { echo 'The emulator stopped:' >&2; tail -20 emulator.log >&2; exit 1; }
+    [ "$SECONDS" -lt "$deadline" ] || { echo 'The emulator did not boot in 5 minutes.' >&2; exit 1; }
+    sleep 2
+  done
 }
 
 set_language() {
