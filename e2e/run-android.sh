@@ -26,14 +26,34 @@ wait_for_boot() {
   done
 }
 
+# Prints the language the phone is really using, such as ar-rAE.
+active_language() {
+  local config
+  config=$(adb shell am get-config | tr -d '\r')
+  grep '^config:' <<< "$config" | grep -oE '[a-z]{2}-r[A-Z]{2}' | head -1 || true
+}
+
 set_language() {
-  adb root > /dev/null
-  adb wait-for-device
-  # Android 7 keeps its language in this setting, which wins over the property.
-  adb shell "settings put system system_locales $1; setprop persist.sys.locale $1; setprop sys.boot_completed 0; stop; sleep 2; start"
-  wait_for_boot
-  adb shell am get-config | grep -q -- "${1%-*}-r${1#*-}" || { echo "The phone did not switch to $1." >&2; exit 1; }
-  adb shell input keyevent 82
+  local wanted="${1%-*}-r${1#*-}" active attempt
+  for attempt in 1 2 3; do
+    adb root > /dev/null
+    adb wait-for-device
+    adb shell "settings put system system_locales $1; setprop persist.sys.locale $1"
+    # Android writes settings to disk a moment later; restarting sooner loses them.
+    sleep 5
+    adb shell "sync; setprop sys.boot_completed 0; stop; sleep 2; start"
+    wait_for_boot
+    # The language can still change just after start-up, so let it settle.
+    sleep 10
+    active=$(active_language)
+    echo "Attempt $attempt: wanted $wanted, phone uses ${active:-unknown}, saved $(adb shell settings get system system_locales | tr -d '\r')"
+    if [ "$active" = "$wanted" ]; then
+      adb shell input keyevent 82
+      return
+    fi
+  done
+  echo "The phone did not switch to $1." >&2
+  exit 1
 }
 
 wait_for_boot
