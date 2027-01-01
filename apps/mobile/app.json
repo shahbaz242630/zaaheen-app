@@ -8,7 +8,7 @@
     "scheme": "zaaheenapp",
     "userInterfaceStyle": "light",
     "platforms": ["ios", "android"],
-    "ios": { "icon": "./assets/expo.icon" },
+    "ios": { "bundleIdentifier": "com.zaaheen.app.dev", "icon": "./assets/expo.icon" },
     "android": {
       "package": "com.zaaheen.app.dev",
       "allowBackup": false,
