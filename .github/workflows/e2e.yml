@@ -60,8 +60,8 @@ jobs:
       matrix:
         include:
           # 320 points wide with double-size text.
-          - { label: oldest, api: 24, image: default, size: 640x1280, density: 320, font: '2.0' }
-          - { label: newest, api: 36, image: google_apis, size: 1080x2400, density: 420, font: '1.0' }
+          - { label: oldest, api: 24, image: default, size: 640x1280, density: 320, font: '2.0', memory: 2048 }
+          - { label: newest, api: 36, image: google_apis, size: 1080x2400, density: 420, font: '1.0', memory: 4096 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,7 +84,8 @@ jobs:
           SIZE: ${{ matrix.size }}
           DENSITY: ${{ matrix.density }}
           FONT: ${{ matrix.font }}
-        run: bash e2e/run-android.sh "$API" "$IMAGE" "$SIZE" "$DENSITY" "$FONT"
+          MEMORY: ${{ matrix.memory }}
+        run: bash e2e/run-android.sh "$API" "$IMAGE" "$SIZE" "$DENSITY" "$FONT" "$MEMORY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() }}
         with:

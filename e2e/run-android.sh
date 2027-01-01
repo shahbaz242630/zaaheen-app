@@ -1,8 +1,8 @@
 #!/bin/bash
 # Starts an emulator and runs the flows in English and Arabic.
-# Usage: run-android.sh <api level> <image type> <WIDTHxHEIGHT> <density> <font scale>
+# Usage: run-android.sh <api level> <image type> <WIDTHxHEIGHT> <density> <font scale> <memory in MB>
 set -euo pipefail
-api=$1 image_type=$2 size=$3 density=$4 font_scale=$5
+api=$1 image_type=$2 size=$3 density=$4 font_scale=$5 memory=$6
 apk=apk/app-release.apk
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
 image="system-images;android-${api};${image_type};x86_64"
@@ -14,7 +14,13 @@ mkdir -p "$ANDROID_AVD_HOME"
 
 (yes 2> /dev/null || true) | "$sdk/sdkmanager" --install emulator "$image" > /dev/null
 echo no | "$sdk/avdmanager" create avd --force --name e2e --package "$image"
-emulator -avd e2e -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > emulator.log 2>&1 &
+# The screen is part of the phone itself: `wm size` silently caps a larger one.
+cat >> "$ANDROID_AVD_HOME/e2e.avd/config.ini" << CONFIG
+hw.lcd.width=${size%x*}
+hw.lcd.height=${size#*x}
+hw.lcd.density=$density
+CONFIG
+emulator -avd e2e -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory "$memory" > emulator.log 2>&1 &
 emulator_pid=$!
 
 wait_for_boot() {
@@ -57,8 +63,10 @@ set_language() {
 }
 
 wait_for_boot
-adb shell wm size "$size"
-adb shell wm density "$density"
+adb shell wm size | tr -d '\r' | grep -qx "Physical size: $size" || { adb shell wm size; echo "The screen is not $size." >&2; exit 1; }
+# Hides "not responding" pop-ups from the phone's own apps, which can cover
+# ours. If our app crashes, its screen is missing and the flow still fails.
+adb shell settings put global hide_error_dialogs 1
 adb shell settings put system font_scale "$font_scale"
 adb install "$apk"
 
