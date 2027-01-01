@@ -1,0 +1,49 @@
+# Internal research, plans and handoffs: never committed, because this repository is public.
+/Documents
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+google-service-account*.json
+credentials.json
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.expo/
+.turbo/
+*.tsbuildinfo
+*.apk
+*.aab
+*.ipa
+/apps/mobile/ios/
+/apps/mobile/android/
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# Logs, OS, editor and local tooling
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/settings.local.json
+.claude/worktrees/
+.playwright-mcp/
+playwright-report/
+test-results/

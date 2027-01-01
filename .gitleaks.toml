@@ -1,0 +1,21 @@
+# The default ruleset (provider keys, private keys, JWTs) plus two heuristics.
+# An allowlist entry may name only a documented placeholder, never a real value.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "postgres-connection-string-with-password"
+description = "Postgres connection string carrying a non-placeholder password"
+regex = '''postgres(?:ql)?://[a-zA-Z0-9_.-]+:[^@\s:/\[\]]{8,}@'''
+tags = ["database", "credentials"]
+[rules.allowlist]
+regexes = ['''(?i)(postgres:postgres@|user:password@|changeme|placeholder|example)''']
+
+[[rules]]
+id = "generic-secret-assignment"
+description = "Secret-looking assignment with a long literal value"
+regex = '''(?i)\b(secret|token|api[_-]?key|private[_-]?key|passwd|password)\b\s*[:=]\s*['"][^'"\s]{16,}['"]'''
+tags = ["generic"]
+[rules.allowlist]
+regexTarget = "match"
+regexes = ['''(?i)(example|placeholder|fixture|redacted|dummy|fake|changeme|your[_-]?)''']

@@ -1,0 +1,11 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    # A fresh release waits a week before we adopt it (supply-chain hygiene).
+    cooldown: { default-days: 7 }
+    groups:
+      github-actions: { patterns: ['*'] }
+    commit-message: { prefix: 'chore(ci)' }

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Protected branches change only through pull requests; GitHub enforces the same rule.
+while read -r _local _sha remote _rest; do
+  case "$remote" in
+    refs/heads/main | refs/heads/staging)
+      echo "Blocked: open a pull request instead of pushing to ${remote#refs/heads/}." >&2
+      exit 1
+      ;;
+  esac
+done
+exec gitleaks git --redact --no-banner .

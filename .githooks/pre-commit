@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks internal documents and secrets before they reach a commit. CI repeats the secret scan.
+if git diff --cached --name-only | grep -q '^Documents'; then
+  echo 'Blocked: Documents/ is internal and this repository is public.' >&2
+  exit 1
+fi
+command -v gitleaks >/dev/null || { echo 'Blocked: gitleaks is not installed.' >&2; exit 1; }
+exec gitleaks git --staged --redact --no-banner .

@@ -1,0 +1,7 @@
+# Everything is owned by the maintainer; security-critical paths stay visible here.
+*                @shahbaz242630
+/.github/        @shahbaz242630
+/.githooks/      @shahbaz242630
+/scripts/        @shahbaz242630
+/.gitleaks.toml  @shahbaz242630
+/SECURITY.md     @shahbaz242630
