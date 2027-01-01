@@ -95,3 +95,18 @@ jobs:
             ~/.maestro/tests/
             emulator.log
           retention-days: 7
+
+  # The one required check. GitHub counts a skipped job as passed, so a failed
+  # build would otherwise let an untested app through.
+  android-passed:
+    name: Android end to end
+    needs: [build-android, android]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The build and every phone passed
+        env:
+          BUILD: ${{ needs.build-android.result }}
+          PHONES: ${{ needs.android.result }}
+        run: test "$BUILD" = success && test "$PHONES" = success
