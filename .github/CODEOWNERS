@@ -5,3 +5,6 @@
 /scripts/        @shahbaz242630
 /.gitleaks.toml  @shahbaz242630
 /SECURITY.md     @shahbaz242630
+/supabase/       @shahbaz242630
+/pnpm-workspace.yaml @shahbaz242630
+/pnpm-lock.yaml  @shahbaz242630
