@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zaaheen-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Only our own domain may reach the API, never a shared workers.dev address.
+  "workers_dev": false,
+  "preview_urls": false,
+}

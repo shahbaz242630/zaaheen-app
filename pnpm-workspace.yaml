@@ -1,0 +1,20 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Supply-chain guards: wait 3 days before using a release, refuse a drop in
+# publishing trust, and run only reviewed install scripts.
+minimumReleaseAge: 4320
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
+savePrefix: ''
+
+# Reviewed: both only fetch or link their own platform binary.
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+
+# react-dom is a web-only optional peer; keep it on the version Expo pins.
+overrides:
+  react-dom: 19.3.0

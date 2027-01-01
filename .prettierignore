@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+Documents/
+.claude/
+.expo/
+.turbo/
+dist/
+coverage/
+supabase/.temp/
+apps/mobile/expo-env.d.ts
+apps/mobile/assets/
+apps/api/worker-configuration.d.ts
