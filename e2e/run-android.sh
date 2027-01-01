@@ -1,0 +1,39 @@
+#!/bin/bash
+# Starts an emulator and runs the flows in English and Arabic.
+# Usage: run-android.sh <api level> <image type> <WIDTHxHEIGHT> <density> <font scale>
+set -euo pipefail
+api=$1 image_type=$2 size=$3 density=$4 font_scale=$5
+apk=apk/app-release.apk
+sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+image="system-images;android-${api};${image_type};x86_64"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+export MAESTRO_CLI_NO_ANALYTICS=1
+
+(yes || true) | "$sdk/sdkmanager" --install emulator "$image" > /dev/null
+echo no | "$sdk/avdmanager" create avd --force --name e2e --package "$image"
+emulator -avd e2e -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > emulator.log 2>&1 &
+
+wait_for_boot() {
+  timeout 300 adb wait-for-device
+  timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 2; done'
+}
+
+set_language() {
+  adb root > /dev/null
+  adb wait-for-device
+  adb shell "setprop persist.sys.locale $1; setprop sys.boot_completed 0; stop; sleep 2; start"
+  wait_for_boot
+  adb shell input keyevent 82
+}
+
+wait_for_boot
+adb shell wm size "$size"
+adb shell wm density "$density"
+adb shell settings put system font_scale "$font_scale"
+adb install "$apk"
+
+mkdir -p results
+for language in en-US ar-AE; do
+  set_language "$language"
+  (cd results && maestro test "../e2e/flows/home-${language%-*}.yaml")
+done

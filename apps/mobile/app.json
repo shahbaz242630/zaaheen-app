@@ -10,6 +10,7 @@
     "platforms": ["ios", "android"],
     "ios": { "icon": "./assets/expo.icon" },
     "android": {
+      "package": "com.zaaheen.app.dev",
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
