@@ -16,6 +16,10 @@ export default defineConfig(
   {
     files: ['apps/mobile/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
+  },
+  {
+    // The shared package ships inside the app too.
+    files: ['apps/mobile/**/*.{ts,tsx}', 'packages/shared/**/*.ts'],
     rules: {
       // UAE operators have blocked the shared supabase.co domain, so the phone
       // talks only to our own API.

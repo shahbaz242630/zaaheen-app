@@ -6,7 +6,9 @@
 -- Nothing is reachable by default: each table must grant what it needs.
 alter default privileges in schema public revoke all on tables from anon, authenticated;
 alter default privileges in schema public revoke all on sequences from anon, authenticated;
-alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
+-- Postgres grants EXECUTE to everyone globally, and only a global revoke undoes it.
+alter default privileges revoke execute on functions from public;
+alter default privileges in schema public revoke execute on functions from anon, authenticated;
 
 create schema private;
 revoke all on schema private from public;

@@ -18,3 +18,9 @@ onlyBuiltDependencies:
 # react-dom is a web-only optional peer; keep it on the version Expo pins.
 overrides:
   react-dom: 19.3.0
+  # Patched versions for advisories in build tools. Remove each line once its
+  # parent asks for the patched version itself.
+  # GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525 (wrangler > miniflare)
+  ws@>=8.0.0 <8.23.4: 8.23.4
+  # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4 (expo > @expo/fingerprint)
+  minimatch@>=7.0.0 <11.0.8: 11.0.30

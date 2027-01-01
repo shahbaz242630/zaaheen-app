@@ -1,3 +1,4 @@
+import { HTTPException } from 'hono/http-exception';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.ts';
 
@@ -17,6 +18,18 @@ describe('API', () => {
     const response = await createApp().request('/missing');
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: 'not_found' });
+  });
+
+  it('keeps the status of a deliberate refusal but not its message', async () => {
+    const app = createApp();
+    app.get('/private', () => {
+      throw new HTTPException(401, { message: 'private detail' });
+    });
+
+    const response = await app.request('/private');
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: 'request_refused' });
   });
 
   it('neither returns nor logs an error message', async () => {

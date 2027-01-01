@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(17);
+select plan(19);
 
 -- Rules for every table, present and future.
 select is_empty(
@@ -27,9 +27,29 @@ select is_empty(
   'every public table carries a required household_id'
 );
 select is_empty(
-  $$ select table_name, privilege_type from information_schema.role_table_grants
-     where table_schema = 'public' and grantee in ('anon', 'PUBLIC') $$,
-  'signed-out visitors have no table privileges'
+  $$ select c.relname from pg_class c
+     where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm')
+       and (has_table_privilege('anon', c.oid, 'select, insert, update, delete, truncate, references, trigger')
+         or has_any_column_privilege('anon', c.oid, 'select, insert, update, references')) $$,
+  'signed-out visitors have no table or column privileges'
+);
+create function public.default_privilege_probe() returns int language sql as 'select 1';
+select is_empty(
+  $$ select p.proname from pg_proc p
+     where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute') $$,
+  'signed-out visitors can run no function, new ones included'
+);
+drop function public.default_privilege_probe();
+select is_empty(
+  $$ select c.relname from pg_class c
+     where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and c.relname <> 'households'
+       and not exists (
+         select 1 from pg_constraint k
+         where k.conrelid = c.oid and k.contype = 'f' and k.confdeltype = 'c'
+           and k.confrelid = 'public.households'::regclass
+           and k.conkey = array[(select a.attnum from pg_attribute a
+                                 where a.attrelid = c.oid and a.attname = 'household_id')]) $$,
+  'every public table is deleted with its household'
 );
 select is_empty(
   $$ select c.relname from pg_class c
