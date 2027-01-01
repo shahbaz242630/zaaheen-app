@@ -3,6 +3,7 @@
 /.github/        @shahbaz242630
 /.githooks/      @shahbaz242630
 /scripts/        @shahbaz242630
+/e2e/            @shahbaz242630
 /.gitleaks.toml  @shahbaz242630
 /SECURITY.md     @shahbaz242630
 /supabase/       @shahbaz242630
