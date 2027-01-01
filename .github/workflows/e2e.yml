@@ -60,7 +60,7 @@ jobs:
       matrix:
         include:
           # 320 points wide with double-size text.
-          - { label: oldest, api: 24, image: default, size: 720x1280, density: 360, font: '2.0' }
+          - { label: oldest, api: 24, image: default, size: 640x1280, density: 320, font: '2.0' }
           - { label: newest, api: 36, image: google_apis, size: 1080x2400, density: 420, font: '1.0' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

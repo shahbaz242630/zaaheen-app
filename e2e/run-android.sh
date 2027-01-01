@@ -29,8 +29,10 @@ wait_for_boot() {
 set_language() {
   adb root > /dev/null
   adb wait-for-device
-  adb shell "setprop persist.sys.locale $1; setprop sys.boot_completed 0; stop; sleep 2; start"
+  # Android 7 keeps its language in this setting, which wins over the property.
+  adb shell "settings put system system_locales $1; setprop persist.sys.locale $1; setprop sys.boot_completed 0; stop; sleep 2; start"
   wait_for_boot
+  adb shell am get-config | grep -q -- "${1%-*}-r${1#*-}" || { echo "The phone did not switch to $1." >&2; exit 1; }
   adb shell input keyevent 82
 }
 
