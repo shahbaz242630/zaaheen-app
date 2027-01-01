@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Zaaheen",
+    "name": "Zaaheen App",
     "slug": "zaaheen-app",
     "version": "0.0.1",
     "orientation": "portrait",
@@ -10,6 +10,7 @@
     "platforms": ["ios", "android"],
     "ios": { "icon": "./assets/expo.icon" },
     "android": {
+      "package": "com.zaaheen.app.dev",
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",

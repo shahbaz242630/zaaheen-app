@@ -1,7 +1,7 @@
 import type { Locale } from '@zaaheen/shared';
 
 const en = {
-  appName: 'Zaaheen',
+  appName: 'Zaaheen App',
   tagline: 'Important dates and documents, handled early.',
 } as const;
 
@@ -9,7 +9,7 @@ export type Messages = Record<keyof typeof en, string>;
 
 // Arabic here is a draft until a native speaker reviews it.
 const ar: Messages = {
-  appName: 'ذهين',
+  appName: 'تطبيق ذهين',
   tagline: 'تواريخك ومستنداتك المهمة، قبل موعدها.',
 };
 

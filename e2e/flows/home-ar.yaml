@@ -1,0 +1,10 @@
+appId: com.zaaheen.app.dev
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 60000
+- assertVisible: 'تطبيق ذهين'
+- assertVisible: 'تواريخك ومستنداتك المهمة، قبل موعدها\.'

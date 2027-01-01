@@ -1,0 +1,112 @@
+# Builds the real Android app and opens it on the oldest and newest Android we
+# support, in English and Arabic, on a small screen and with large text.
+name: End to end
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main, staging]
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install (frozen lockfile)
+        run: |
+          corepack enable pnpm
+          pnpm install --frozen-lockfile
+      - name: Generate the Android project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform android --no-install
+      # Signed with Android's public debug key: a test build, never for release.
+      - name: Build
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-e2e-apk
+          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  android:
+    name: Android ${{ matrix.label }}
+    needs: build-android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 320 points wide with double-size text.
+          - { label: oldest, api: 24, image: default, size: 640x1280, density: 320, font: '2.0', memory: 2048 }
+          - { label: newest, api: 36, image: google_apis, size: 1080x2400, density: 420, font: '1.0', memory: 4096 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-e2e-apk
+          path: apk
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install Maestro
+        run: bash e2e/install-maestro.sh
+      - name: Run the flows
+        env:
+          API: ${{ matrix.api }}
+          IMAGE: ${{ matrix.image }}
+          SIZE: ${{ matrix.size }}
+          DENSITY: ${{ matrix.density }}
+          FONT: ${{ matrix.font }}
+          MEMORY: ${{ matrix.memory }}
+        run: bash e2e/run-android.sh "$API" "$IMAGE" "$SIZE" "$DENSITY" "$FONT" "$MEMORY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: android-${{ matrix.label }}-results
+          path: |
+            results/
+            ~/.maestro/tests/
+            emulator.log
+          retention-days: 7
+
+  # The one required check. GitHub counts a skipped job as passed, so a failed
+  # build would otherwise let an untested app through.
+  android-passed:
+    name: Android end to end
+    needs: [build-android, android]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The build and every phone passed
+        env:
+          BUILD: ${{ needs.build-android.result }}
+          PHONES: ${{ needs.android.result }}
+        run: test "$BUILD" = success && test "$PHONES" = success
