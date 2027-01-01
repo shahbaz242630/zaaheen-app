@@ -5,6 +5,8 @@ set -euo pipefail
 device=$1 ios=$2 text_size=$3
 app=$(find "$PWD/app" -maxdepth 1 -name '*.app' | head -1)
 export MAESTRO_CLI_NO_ANALYTICS=1
+# GitHub's Macs can take minutes to start Maestro's helper on an iPhone (milliseconds).
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=420000
 
 udid=$(xcrun simctl list devices available --json | jq -r --arg name "$device" --arg ios "iOS-$ios-" '
   [.devices | to_entries[] | select(.key | contains($ios)) | .key as $runtime
