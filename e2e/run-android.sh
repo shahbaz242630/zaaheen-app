@@ -32,6 +32,18 @@ wait_for_boot() {
   done
 }
 
+# The connection can drop for a moment after start-up, so ask more than once.
+become_root() {
+  local attempt
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if timeout 20 adb root && timeout 30 adb wait-for-device && [ "$(timeout 10 adb shell id -u | tr -d '\r')" = 0 ]; then return; fi
+    echo "Admin access not ready (try $attempt)."
+    sleep 3
+  done
+  echo 'The phone never gave admin access.' >&2
+  exit 1
+}
+
 # Prints the language the phone is really using, such as ar-rAE.
 active_language() {
   local config
@@ -42,8 +54,7 @@ active_language() {
 set_language() {
   local wanted="${1%-*}-r${1#*-}" active attempt
   for attempt in 1 2 3; do
-    adb root > /dev/null
-    adb wait-for-device
+    become_root
     adb shell "settings put system system_locales $1; setprop persist.sys.locale $1"
     # Android writes settings to disk a moment later; restarting sooner loses them.
     sleep 5

@@ -21,6 +21,8 @@ udid=$(xcrun simctl list devices available --json | jq -r --arg name "$device" -
 start() { limit 60 xcrun simctl boot "$udid" && limit 360 xcrun simctl bootstatus "$udid" -b > /dev/null; }
 
 prepare() {
+  # Still running if the other language has just been tested.
+  limit 60 xcrun simctl shutdown "$udid" 2> /dev/null || true
   start || return
   limit 60 xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLanguages -array "$language" || return
   limit 60 xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLocale -string "${language/-/_}" || return

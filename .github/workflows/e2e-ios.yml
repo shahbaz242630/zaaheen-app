@@ -60,15 +60,14 @@ jobs:
           retention-days: 1
 
   iphone:
-    name: iPhone ${{ matrix.label }} (${{ matrix.language }})
+    name: iPhone ${{ matrix.label }}
     needs: build-ios
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        label: [small, newest]
-        language: [en-US, ar-AE]
+        # One Mac for each iPhone: GitHub has few, and a job that waits 15 minutes for one fails.
         include:
           - {
               label: small,
@@ -89,19 +88,25 @@ jobs:
         run: mkdir app && tar -xzf app.tar.gz -C app
       - name: Install Maestro
         run: bash e2e/install-maestro.sh
-      # Ends before the job does, so the results are still uploaded after a hang.
-      - name: Run the flow
+      # These end before the job does, so the results are uploaded even after a hang.
+      - name: English
         timeout-minutes: 32
         env:
           DEVICE: ${{ matrix.device }}
           IOS: ${{ matrix.ios }}
           TEXT_SIZE: ${{ matrix.text }}
-          APP_LANGUAGE: ${{ matrix.language }}
-        run: bash e2e/run-ios.sh "$DEVICE" "$IOS" "$TEXT_SIZE" "$APP_LANGUAGE"
+        run: bash e2e/run-ios.sh "$DEVICE" "$IOS" "$TEXT_SIZE" en-US
+      - name: Arabic
+        timeout-minutes: 32
+        env:
+          DEVICE: ${{ matrix.device }}
+          IOS: ${{ matrix.ios }}
+          TEXT_SIZE: ${{ matrix.text }}
+        run: bash e2e/run-ios.sh "$DEVICE" "$IOS" "$TEXT_SIZE" ar-AE
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() }}
         with:
-          name: iphone-${{ matrix.label }}-${{ matrix.language }}-results
+          name: iphone-${{ matrix.label }}-results
           path: |
             results/
             ~/.maestro/tests/
