@@ -44,4 +44,6 @@ mkdir -p results
 for language in en-US ar-AE; do
   set_language "$language"
   (cd results && maestro test "../e2e/flows/home-${language%-*}.yaml")
+  # Maestro cannot take a screenshot on Android 7, so Android takes it.
+  adb exec-out screencap -p > "results/home-${language%-*}.png"
 done

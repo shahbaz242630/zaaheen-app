@@ -7,4 +7,3 @@ appId: com.zaaheen.app.dev
       id: home-screen
     timeout: 60000
 - assertVisible: 'تواريخك ومستنداتك المهمة، قبل موعدها\.'
-- takeScreenshot: home-ar
